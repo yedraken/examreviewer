@@ -1,0 +1,12 @@
+{
+  "name": "exam-deep-review",
+  "version": "6.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Turn exam mistakes into spaced-repetition reviews, with Math-Index built in.",
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node --test tests/mathc.test.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

@@ -13,7 +13,8 @@ import { viewTray, viewFlag } from './cards.js';
 import { viewMaths } from './maths.js';
 import { detectLocalServer, SANDBOX } from './ai.js';
 
-registerViews({ maths: viewMaths, home: viewHome, add: viewAdd, studio: viewStudio, queue: viewQueue, topics: viewTopics, topic: viewTopic, tools: viewTools, tray: viewTray, flag: viewFlag });
+import { viewPractice, viewSolve } from './practice.js';
+registerViews({ practice: viewPractice, solve: viewSolve, maths: viewMaths, home: viewHome, add: viewAdd, studio: viewStudio, queue: viewQueue, topics: viewTopics, topic: viewTopic, tools: viewTools, tray: viewTray, flag: viewFlag });
 addEventListener('hashchange', route);
 
 addEventListener('keydown', (e) => {

@@ -13,6 +13,10 @@ import { openReference } from './palette.js';
 import { PRESETS, ROUTES, SANDBOX, AI_NAME, loadAI, saveAI, callProvider, routeFor, hasProxy } from './ai.js';
 
 export async function offerFile(filename, data, area) {
+  if (location.hostname === 'appassets.androidplatform.net') {
+    if (!window.prompt('export:' + filename, data)) toast('Could not open the file picker.');
+    return;
+  }
   if (C.downloads) {
     try { await C.downloads.save({ filename, data }); return toast('Saved ' + filename); }
     catch (e) { console.warn(e); }
@@ -309,6 +313,13 @@ function backupPane() {
       const known = new Set(S.revlog.map(rk));
       const add = (data.revlog || []).filter((r) => !known.has(rk(r)));
       if (add.length) await store.addRevs(add);
+      if (Array.isArray(data.settings?.roadmap)) {
+        const plan = S.settings.roadmap ||= [];
+        for (const step of data.settings.roadmap) {
+          if (typeof step?.name === 'string' && typeof step.id === 'string' && !plan.some(s => s.id === step.id)) plan.push(step);
+        }
+        await store.saveSettings();
+      }
       toast('Backup restored.'); route();
     } catch (e) { rnote.textContent = 'Could not read that file: ' + e.message; }
   });

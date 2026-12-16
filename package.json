@@ -6,7 +6,8 @@
   "description": "Turn exam mistakes into spaced-repetition reviews, with Math-Index built in.",
   "scripts": {
     "start": "node serve.mjs",
-    "test": "node --test tests/mathc.test.mjs"
+    "test": "node --test tests/mathc.test.mjs tests/study.test.mjs",
+    "android": "node android/build.mjs"
   },
   "engines": { "node": ">=18" }
 }

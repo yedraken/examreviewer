@@ -103,7 +103,7 @@ export async function createQuestion(d, { imageBlob, contextBlob, examId, imgHas
   if (imageBlob) { q.image = await saveImage(imageBlob); q.imgHash = imgHash || (await imageHash(imageBlob)); }
   await store.putQ(q);
   if (q.source?.name) rememberSource(q.source);
-  if (q.triage !== 'mastered') ensureCard(q, 'retest');
+  if (q.triage !== 'practice' && q.triage !== 'mastered') ensureCard(q, 'retest');
   if (checkRepeats && q.triage !== 'mastered') checkRepeat(q, { useAI: !!navigator.onLine }).catch(() => {});
   return q;
 }
@@ -169,7 +169,7 @@ function addShot(body) {
 // ── PDF ──
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
 let pdfjsP = null;
-function getPdfjs() {
+export function getPdfjs() {
   pdfjsP ||= (async () => {
     const lib = await import(PDFJS + 'pdf.min.mjs');
     globalThis.pdfjsWorker = await import(PDFJS + 'pdf.worker.min.mjs'); // main-thread worker: cross-origin workers are blocked here
@@ -179,7 +179,7 @@ function getPdfjs() {
   pdfjsP.catch(() => { pdfjsP = null; });
   return pdfjsP;
 }
-async function renderPdfPage(doc, n, scale) {
+export async function renderPdfPage(doc, n, scale) {
   const page = await doc.getPage(n);
   const vp = page.getViewport({ scale });
   const c = h('canvas', { width: Math.floor(vp.width), height: Math.floor(vp.height) });

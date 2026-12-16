@@ -68,6 +68,7 @@ export function buildQueue(cfg = session.queue) {
 }
 
 export function viewQueue() {
+  app.append(practiceLink());
   const cfg = session.queue;
   let { cards: queue, info } = buildQueue(cfg);
   const practiceOnly = cfg.type === 'cram' && cfg.practiceOnly;
@@ -275,3 +276,5 @@ function openCram() {
   document.body.append(wrap);
 }
 export { openCram };
+
+import { practiceLink } from './practice.js';

@@ -9,6 +9,7 @@ const state = { q: '', cat: '', book: '', kind: '', tab: 'index' };
 
 export function viewMaths() {
   try { const t = sessionStorage.getItem('edr-maths-tab'); if (t) { state.tab = t; sessionStorage.removeItem('edr-maths-tab'); } } catch { /* ignore */ }
+  app.append(practiceLink());
   const all = [...S.questions.values()].filter(isMaths);
   const ideas = all.filter(isIdea);
   const exams = all.filter((q) => !isIdea(q));
@@ -113,3 +114,5 @@ export async function ideaFromQuestion(q) {
   toast('Saved as a maths idea — check the trigger and the move.', { label: 'Open', run: () => go('q-' + idea.id) });
   return idea;
 }
+
+import { practiceLink } from './practice.js';

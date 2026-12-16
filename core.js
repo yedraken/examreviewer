@@ -73,8 +73,8 @@ export async function blobToImage(blob) { const img = new Image(); img.src = URL
 export const slug = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'untitled';
 
 // ───────── constants ─────────
-export const TRIAGE = { wrong: 'Wrong', right_unsure: 'Right, unsure', right_slow: 'Right, slow', mastered: 'Mastered' };
-export const TRIAGE_TONE = { wrong: 'rose', right_unsure: 'amber', right_slow: 'sky', mastered: 'emerald' };
+export const TRIAGE = { practice: 'Practice', wrong: 'Wrong', right_unsure: 'Right, unsure', right_slow: 'Right, slow', mastered: 'Mastered' };
+export const TRIAGE_TONE = { practice: 'sky', wrong: 'rose', right_unsure: 'amber', right_slow: 'sky', mastered: 'emerald' };
 export const DOMAINS = { uworld_mcq: 'Vignette / MCQ', math: 'Mathematics', cs: 'Computer science', general: 'General' };
 export const ROOT = {
   conceptual_gap: 'Conceptual gap', misread_stem: 'Misread the stem', calculation_or_bug: 'Calculation slip / bug',
@@ -159,7 +159,7 @@ function snapshot(stripImages) {
     playbooks: [...S.playbooks.values()], tombstones: [...S.tombstones.values()], revlog: S.revlog, settings: S.settings });
 }
 // IndexedDB holds the browser copy (no 5 MB limit); localStorage is the fallback.
-const idb = {
+export const idb = {
   db: null,
   open() {
     if (this.db) return this.db;
@@ -523,7 +523,7 @@ export const depthOf = (q) => q.depth || defaultDepth(q);
 /** Unreviewed questions: blindspots first, then oldest first; same exam as `near` first. */
 export function inbox(near) {
   const nearQ = near && S.questions.get(near);
-  return [...S.questions.values()].filter((q) => !isReviewed(q)).sort((a, b) =>
+  return [...S.questions.values()].filter((q) => q.triage !== 'practice' && !isReviewed(q)).sort((a, b) =>
     (nearQ ? (b.examId === nearQ.examId && !!nearQ.examId) - (a.examId === nearQ.examId && !!nearQ.examId) : 0)
     || isBlind(b) - isBlind(a) || a.createdAt.localeCompare(b.createdAt));
 }
@@ -608,12 +608,13 @@ export function route() {
   cleanups.forEach((f) => { try { f(); } catch { /* ignore */ } });
   cleanups = [];
   const name = location.hash.slice(1) || 'home';
-  const section = name.startsWith('q-') ? (isMaths(S.questions.get(name.slice(2))) ? 'maths' : 'home') : name.startsWith('topic-') ? 'topics' : name === 'tray' || name.startsWith('flag-') ? 'queue' : name;
+  const section = name.startsWith('solve-') || name === 'practice' ? 'maths' : name.startsWith('q-') ? (isMaths(S.questions.get(name.slice(2))) ? 'maths' : 'home') : name.startsWith('topic-') ? 'topics' : name === 'tray' || name.startsWith('flag-') ? 'queue' : name;
   for (const a of document.querySelectorAll('#nav a')) {
     if (a.getAttribute('href') === '#' + section) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
   clear(app);
-  if (name.startsWith('q-')) views.studio(name.slice(2));
+  if (name.startsWith('solve-')) views.solve(name.slice(6));
+  else if (name.startsWith('q-')) views.studio(name.slice(2));
   else if (name.startsWith('topic-')) views.topic(name.slice(6));
   else if (name.startsWith('flag-')) views.flag(name.slice(5));
   else (views[name] || views.home)();

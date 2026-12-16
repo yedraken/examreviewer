@@ -5,6 +5,7 @@ import { barRow, pill, renderMath, sourceText, mathEl } from './ui.js';
 import { ideaStatsPane, ideaTitle } from './ideas.js';
 
 export function viewHome() {
+  app.append(practiceLink());
   const st = computeStats();
   const box = inbox();
   const title = st.toReview ? `${st.toReview} to review, ${st.due} due` : st.due ? `${st.due} card${st.due === 1 ? '' : 's'} due` : st.count ? 'All caught up' : 'Turn exam mistakes into lasting fixes';
@@ -137,3 +138,5 @@ function questionList() {
   return h('section', { class: 'pane' }, h('div', { class: 'row between' }, h('h2', null, 'Questions'), h('a', { href: '#add', class: 'btn small' }, '+ Add')),
     h('div', { class: 'row' }, h('div', { class: 'grow' }, filter), h('div', null, dom)), ul);
 }
+
+import { practiceLink } from './practice.js';

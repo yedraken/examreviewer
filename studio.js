@@ -25,7 +25,7 @@ export function viewStudio(id) {
   app.append(h('div', { class: 'row between' },
     h('h1', null, `Question ${q.number || ''}`.trim()),
     segmented([['express', 'Express'], ['deep', 'Deep']], depth, (v) => { q.depth = v; store.putQ(q); route(); }, 'depth')));
-  app.append(metaRow(q));
+  app.append(metaRow(q), h('a', { class: 'btn', href: '#solve-' + id }, 'Open in practice'));
   app.append(h('p', { class: 'tiny mute hint' }, depth === 'express' ? 'Express: a one-line takeaway and move on — for slips and plain facts.' : 'Deep: hypothesis first, then explore with the tutor, then lock in a trigger rule.'));
 
   leechBanner(q);
